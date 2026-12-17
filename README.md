@@ -121,11 +121,8 @@ mcpServers:
 
 ### Other agents
 
-Install the skills with the `skills` CLI:
-
-```bash
-npx skills add wflowcom/wflow-skills
-```
+Install the skills from `wflowcom/wflow-skills` with the [`skills` CLI](https://github.com/vercel-labs/skills),
+following its own install instructions.
 
 Then add `https://mcp.wflow.com/mcp` as a remote MCP server in your agent's settings and sign in with your wflow
 account.

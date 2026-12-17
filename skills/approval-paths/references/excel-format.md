@@ -5,8 +5,7 @@ same file back. Sheet and column names are fixed in Czech – the read script an
 them; write cell contents in the user's language. The English meaning is in brackets.
 
 Build it with `python approval-paths/scripts/build_paths_xlsx.py <input.json> <output.xlsx>`; read client edits
-with `python approval-paths/scripts/read_marked_rows.py <file.xlsx>`. If the scripts are not on disk, download
-them with `get_playbook(name="approval-paths", file="scripts/<name>")`. Use `python3` where `python` does not
+with `python approval-paths/scripts/read_marked_rows.py <file.xlsx>`. Use `python3` where `python` does not
 exist. If you cannot run scripts, produce the same layout with whatever spreadsheet tooling you have.
 
 ## Sheets

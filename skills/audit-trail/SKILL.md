@@ -13,9 +13,8 @@ description: >-
 ## Prerequisites
 - wflow MCP connected.
 - A shell (Claude Code or Cowork) — the upload does not work in plain claude.ai chat.
-- Python 3 with `reportlab`. If the self-check in step 3 reports it missing, tell the user, install it with
-  `$PY -m pip install reportlab` and run the self-check again. If the install fails, stop and show the error
-  to the user.
+- Python 3 with `reportlab`. If the self-check in step 3 reports it missing, stop and tell the user to install
+  `reportlab` for that Python; run the self-check again once they confirm it is installed.
 - `curl` (the file upload runs a `curl` PUT).
 - A system font with Czech diacritics: Arial, DejaVu Sans or Liberation Sans.
 
@@ -30,7 +29,8 @@ description: >-
 
 ## Run variables
 - `RUN` = `<session scratchpad>/audit-<org>-<YYYYMMDD_HHMM>` (create it in step 3).
-- `SCRIPTS` = `$RUN/scripts` — download the helper scripts here. Always call them by absolute path.
+- `SCRIPTS` = the absolute path of this skill's own `audit-trail/scripts/` folder. Always call the scripts by
+  absolute path.
 - `PY` = the Python 3 command: `python3`; if it does not exist (Windows), `python`.
 
 ## Procedure (main agent)
@@ -40,12 +40,10 @@ description: >-
    2. Date to filter by: issue date "Datum vystavení" (`issueDate`), tax point date "Datum UZP" (`vatDate`),
       case date "Datum případu" (`caseDate`), or no date limit.
    3. If a date was chosen: the range FROM/TO in the format DD.MM.YYYY (either end may be left open).
-3. **Preparation.** Create `$RUN` and `$SCRIPTS`. Download all four scripts with
-   `get_playbook(name="audit-trail", file="scripts/<name>")` and save them in `$SCRIPTS` under the same name:
-   `batches.py`, `build_pdf.py`, `event_labels.py`, `property_labels.py` (`build_pdf.py` imports
-   both `*_labels.py` files, so they must sit next to it).
+3. **Preparation.** Create `$RUN`. The four scripts `batches.py`, `build_pdf.py`, `event_labels.py` and
+   `property_labels.py` are in `$SCRIPTS` (`build_pdf.py` imports both `*_labels.py` files from its own folder).
    Check the environment: `$PY "$SCRIPTS/build_pdf.py" --self-check` must print `self-check OK`.
-   - `reportlab` missing → install it as described in Prerequisites.
+   - `reportlab` missing → stop and ask the user to install it, as described in Prerequisites.
    - "No system font with Czech diacritics found…" or any other error → stop and show it to the user.
 4. **Documents.** Start one subagent (Agent tool, `model: "opus"`, `subagent_type: "general-purpose"`) to list
    the documents, so the full records stay out of the main context. Its task:
@@ -99,9 +97,9 @@ For each document {id, number} in order:
    Keep the "info" field of the events exactly as it came (do not parse, do not translate).
 4. <PY> "<SCRIPTS>/build_pdf.py" render "<RUN>/w_<NNN>/in.json" "<RUN>/w_<NNN>/<NAME>"
    → JSON {events, unverifiedTypes, unverifiedProperties}.
-5. mcp create_file_upload_url(organization) → run the returned `command` (curl PUT), sending
-   the file <RUN>/w_<NNN>/<NAME> as the body (change only the file path in the command, keep
-   the headers). Then mcp upload_document_file(organization, documentId=id, filename=<NAME>,
+5. mcp create_file_upload_url(organization) → PUT the file to the returned uploadUrl:
+   curl -X PUT -H "x-ms-blob-type: BlockBlob" --upload-file "<RUN>/w_<NNN>/<NAME>" "<uploadUrl>"
+   Then mcp upload_document_file(organization, documentId=id, filename=<NAME>,
    uploadId=<uploadId>, main=false). Use each uploadId only once; if upload_document_file
    fails, retry with the same uploadId once more, then record it as an error.
    Then mcp list_document_files(organization, documentId=id) and check that a file named <NAME> is there;

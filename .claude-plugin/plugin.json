@@ -1,7 +1,7 @@
 {
   "name": "wflow",
   "displayName": "wflow",
-  "version": "0.0.3",
+  "version": "0.0.4",
   "description": "Agent skills for wflow.com document approval workflows; requires the wflow MCP server.",
   "author": {
     "name": "wflow.com",
@@ -15,8 +15,9 @@
     "mcp",
     "agent-skills"
   ],
-  "icon": "./assets/logo.png",
+  "icon": "./.claude-plugin/icon.png",
   "documentationUrl": "https://developers.wflow.com",
   "supportUrl": "https://support.wflow.com/en/",
-  "privacyPolicyUrl": "https://www.wflow.com/en/privacy-policy"
+  "privacyPolicyUrl": "https://www.wflow.com/en/privacy-policy",
+  "termsOfServiceUrl": "https://www.wflow.com/en/terms-and-conditions"
 }

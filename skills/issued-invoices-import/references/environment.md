@@ -3,7 +3,8 @@
 ## Claude Code
 
 Runs on the user's computer. Paths are local; `issued-invoices-import/scripts/pair_pdfs.py <out.json> <pdf-folder>` reads the folder
-directly; the PDF upload `command` from `create_file_upload_url` runs with the local file path.
+directly; each PDF is uploaded by a PUT of the local file to the `uploadUrl` from `create_file_upload_url`:
+`curl -X PUT -H "x-ms-blob-type: BlockBlob" --upload-file "<file>" "<uploadUrl>"`.
 
 ## Cowork
 
@@ -21,5 +22,6 @@ Runs in a cloud container. A file the user attaches is in the container (e.g. un
    Nothing is copied yet.
 4. Ask the PDF question (SKILL.md step 7) from that result.
 5. Bring **only the paired PDFs** into the container with the session's device tool that reads files, then
-   upload each: `create_file_upload_url` → run its `command` with the container path →
+   upload each: `create_file_upload_url` → PUT the container file to the returned `uploadUrl` with
+   `curl -X PUT -H "x-ms-blob-type: BlockBlob" --upload-file "<file>" "<uploadUrl>"` →
    `upload_document_file`. If no device tool can read files, ask the user to attach the PDFs to the chat.

@@ -18,7 +18,8 @@ lives in the organization's wflow storage, never in the assistant's memory.
 2. `download_storage_file` → `downloadUrl` + `zipPassword`. The link serves a password-protected AES zip, not
    the file. Download it (`curl -o profile.zip "<downloadUrl>"`) and open it with
    `7z x -p'<zipPassword>' profile.zip` or `bsdtar --passphrase` where available; otherwise (Cowork has no
-   `7z`) with the script from `get_download_archive_format`. `unzip` and Python's `zipfile` cannot open it.
+   `7z`) with `python3 issued-invoices-import/scripts/unseal.py profile.zip '<zipPassword>' profile/`.
+   `unzip` and Python's `zipfile` cannot open it.
    Never show the password or the link in chat.
 
 ## Write
@@ -29,7 +30,8 @@ question before or after the import.
 1. Save the JSON locally (UTF-8).
 2. Folder missing → create it with `update_storage_folder` (`folder: {name: "AI importy"}`, no `id`, no
    `parentId`).
-3. `create_file_upload_url` → run the returned `command` with the local file path.
+3. `create_file_upload_url` → PUT the local file to the returned `uploadUrl`:
+   `curl -X PUT -H "x-ms-blob-type: BlockBlob" --upload-file "<file>" "<uploadUrl>"`.
 4. `upload_storage_file` with `folderId`, `filename`, `uploadId`. The same name without
    `overrideIfExists: true` creates a numbered copy – use it when replacing an existing profile (say that the
    old one is overwritten).

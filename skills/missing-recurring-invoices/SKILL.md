@@ -12,8 +12,6 @@ description: "For accountants: find regular received invoices (rent, energy, lic
   and `missing-recurring-invoices/scripts/inspect_xls.py`. Without a shell say so and stop. Run them with
   plain `python` / `python3`; save what you read from the MCP as JSON files in a working folder and pass the
   paths.
-- If the scripts are not on disk, download both (`recurring_check.py`, `inspect_xls.py`) with
-  `get_playbook(name="missing-recurring-invoices", file="scripts/<name>")` into one folder.
 - Claude Code: paths are local; the Excel list is read directly.
 - Cowork: runs in a cloud container. Read `missing-recurring-invoices/references/environment.md` before
   reading a file from the user's computer or handing over the output Excel.

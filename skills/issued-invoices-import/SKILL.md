@@ -15,7 +15,7 @@ Everything runs as the logged-in MCP user.
 - A shell – to read the spreadsheet, run the scripts, upload PDFs and read the profile from wflow storage.
   Without one, say so and stop.
 - Python 3 with `pandas` and `openpyxl`; `xlrd` as well for `.xls` files.
-- `curl` – for the upload `command` from `create_file_upload_url` and the profile download.
+- `curl` – to PUT files to the `uploadUrl` from `create_file_upload_url` and to download the profile.
 
 ## How to ask
 
@@ -45,9 +45,8 @@ Everything runs as the logged-in MCP user.
   `issued-invoices-import/references/environment.md` before touching PDFs – folder access and pairing PDFs
   from a list of names.
 
-Run the scripts with plain `python` / `python3` – `-I` is fine too, the scripts find their own folder. If they
-are not on disk, download all five with `get_playbook(name="issued-invoices-import", file="scripts/<name>")`
-into one folder – `build_documents.py` and `apply_fixes.py` import `inspect_xls.py` from their own folder.
+Run the scripts with plain `python` / `python3` – `-I` is fine too, the scripts find their own folder.
+`build_documents.py` and `apply_fixes.py` import `inspect_xls.py` from their own folder.
 
 ## Two paths
 
@@ -218,7 +217,8 @@ rest / something is wrong.
 For each invoice: `update_document` without `id` creates the document from data, no file needed – also for a
 document type with `docCreatingMethod = Upload`. The returned id is the only sign it was created: keep
 *source row → document id* as you go, so a failure in the middle can be resumed without duplicates. Then the
-PDF if there is one: `create_file_upload_url` → run its `command` with the file path (in Cowork see
+PDF if there is one: `create_file_upload_url` → PUT the file to the returned `uploadUrl` with
+`curl -X PUT -H "x-ms-blob-type: BlockBlob" --upload-file "<file>" "<uploadUrl>"` (in Cowork see
 `issued-invoices-import/references/environment.md`) → `upload_document_file` with `main: true`. Each
 `uploadId` works once.
 

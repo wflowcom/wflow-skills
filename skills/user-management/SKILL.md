@@ -98,8 +98,8 @@ Then read the reference for the chosen scenario – it contains the step-by-step
     `search` result, not on the first page of the list.
 14. **Storage only with consent.** Do not create anything in the organization's storage without consent
     (details in `user-management/references/storage-records.md`).
-15. **Reading storage files.** `download_storage_file` returns a password-protected AES zip. Get the
-    decoding script with `get_download_archive_format`.
+15. **Reading storage files.** `download_storage_file` returns a password-protected AES zip. Decode it with
+    `python3 user-management/scripts/unseal.py <archive>.zip '<zipPassword>' <output-directory>`.
 
 ## What not to include in output
 

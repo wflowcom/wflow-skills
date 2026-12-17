@@ -15,9 +15,8 @@ Keep both names as they are – saved profiles and the other import skills look 
 
 1. `list_storage_files` with `query: folderId = "<folder id>"`, find the file by name.
 2. `download_storage_file` → `downloadUrl` + `zipPassword` – a password-protected AES zip, not the file.
-   `unzip` and Python's `zipfile` cannot open it. Download it (`curl -o profile.zip "<downloadUrl>"`), save
-   the script from `get_download_archive_format` as `unseal.py` and run
-   `python3 unseal.py profile.zip '<zipPassword>' profile/`. Never show the link or the password in chat.
+   `unzip` and Python's `zipfile` cannot open it. Download it (`curl -o profile.zip "<downloadUrl>"`) and
+   decode it with `python3 missing-recurring-invoices/scripts/unseal.py profile.zip '<zipPassword>' profile/`. Never show the link or the password in chat.
 
 ## Write
 
@@ -28,7 +27,8 @@ confirmation.
 2. Folder missing → create it with `update_storage_folder` (`folder: {name: "AI importy"}`, no `id`, no
    `parentId`). A new folder gets Everyone rights → `set_storage_folder_rights` with `teams: []`, then check
    with `get_storage_folder_rights` that the list is empty.
-3. `create_file_upload_url` → run the returned `command` with the local file path.
+3. `create_file_upload_url` → PUT the local file to the returned `uploadUrl`:
+   `curl -X PUT -H "x-ms-blob-type: BlockBlob" --upload-file "<file>" "<uploadUrl>"`.
 4. `upload_storage_file` with `folderId`, `filename`, `uploadId`; `overrideIfExists: true` when replacing
    (say that the old one is overwritten). Take the file `id` from the result.
 5. A new file (not a replacement) does not inherit the folder's rights and gets Everyone rights →
